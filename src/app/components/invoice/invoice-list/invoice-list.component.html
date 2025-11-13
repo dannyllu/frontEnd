@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<div class="card">
+  <!-- Toolbar Principal -->
+  <p-toolbar>
+    <div class="p-toolbar-group-start">
+      <h2>Gestión de Facturas</h2>
+    </div>
+    <div class="p-toolbar-group-end">
+      <div class="flex gap-2">
+        <p-button
+          icon="pi pi-plus"
+          label="Nueva Factura"
+          styleClass="p-button-success"
+          (onClick)="openNew()">
+        </p-button>
+        <p-button
+          icon="pi pi-download"
+          label="Exportar"
+          styleClass="p-button-help"
+          (onClick)="exportInvoices()">
+        </p-button>
+      </div>
+    </div>
+  </p-toolbar>
+
+  <!-- Filtros -->
+  <!-- <div class="p-fluid grid filters-section mb-4">
+    <div class="field col-12 md:col-2">
+      <label for="statusFilter">Estado</label>
+      <p-autoComplete
+        id="statusFilter"
+        [(ngModel)]="filters.status"
+        [suggestions]="filteredStatusOptions"
+        (completeMethod)="filterStatusOptions($event)"
+        (onSelect)="onStatusSelect($event)"
+        (onClear)="onStatusClear()"
+        field="label"
+        [dropdown]="true"
+        placeholder="Seleccionar estado"
+        [forceSelection]="true">
+        <ng-template let-option pTemplate="item">
+          <div class="status-option">
+            <p-tag
+              [value]="option.label"
+              [severity]="getStatusSeverity(option.value)"
+              *ngIf="option.value"></p-tag>
+            <span *ngIf="!option.value">{{ option.label }}</span>
+          </div>
+        </ng-template>
+      </p-autoComplete>
+    <div class="field filter-field col-12 md:col-3">
+      <label for="dateFrom">Desde</label>
+      <p-datepicker
+        [(ngModel)]="filters.dateFrom"
+        [showIcon]="true"
+        inputId="dateFrom"
+        [showOnFocus]="false"
+        (onSelect)="onFilterChange()"
+        placeholder="dd/mm/aaaa"
+        dateFormat="dd/mm/yy" />
+    </div>
+    </div>
+    <div class="field filter-field col-12 md:col-2">
+      <label for="dateTo">Hasta</label>
+      <p-datepicker
+        [(ngModel)]="filters.dateTo"
+        [showIcon]="true"
+        inputId="dateTo"
+        [showOnFocus]="false"
+        (onSelect)="onFilterChange()"
+        placeholder="dd/mm/aaaa"
+        dateFormat="dd/mm/yy" />
+    </div>
+    <div class="field col-12 md:col-3">
+      <label for="search">Buscar</label>
+      <span class="p-input-icon-left">
+        <i class="pi pi-search"></i>
+        <input
+          id="search"
+          type="text"
+          pInputText
+          placeholder="Cliente o N° Factura"
+          (input)="onSearchChange($event)"
+          [(ngModel)]="filters.search">
+      </span>
+    </div>
+  </div> -->
+
+  <!-- Tarjetas de Estadísticas -->
+  <div class="grid stats-cards mb-4">
+    <div class="col-12 md:col-2">
+      <div class="stat-card p-3 border-round bg-blue-50">
+        <div class="text-900 font-bold text-xl">{{ stats.total || 0 }}</div>
+        <div class="text-600">Total Facturas</div>
+      </div>
+    </div>
+    <div class="col-12 md:col-2">
+      <div class="stat-card p-3 border-round bg-green-50">
+        <div class="text-900 font-bold text-xl">{{ stats.paid || 0 }}</div>
+        <div class="text-600">Pagadas</div>
+      </div>
+    </div>
+    <div class="col-12 md:col-2">
+      <div class="stat-card p-3 border-round bg-red-50">
+        <div class="text-900 font-bold text-xl">{{ stats.overdue || 0 }}</div>
+        <div class="text-600">Vencidas</div>
+      </div>
+    </div>
+    <div class="col-12 md:col-3">
+      <div class="stat-card p-3 border-round bg-purple-50">
+        <div class="text-900 font-bold text-xl">{{ (stats.totalAmount || 0) | currency:'USD':'symbol':'1.2-2' }}</div>
+        <div class="text-600">Total Facturado</div>
+      </div>
+    </div>
+    <div class="col-12 md:col-3">
+      <div class="stat-card p-3 border-round bg-yellow-50">
+        <div class="text-900 font-bold text-xl">{{ stats.draft || 0 }}</div>
+        <div class="text-600">Borradores</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Facturas -->
+  <p-table
+    [value]="invoices"
+    [loading]="loading"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    [totalRecords]="totalRecords"
+    (onPage)="onPageChange($event)"
+    responsiveLayout="scroll"
+    dataKey="id">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="invoiceNumber">N° Factura <p-sortIcon field="invoiceNumber"></p-sortIcon></th>
+        <th pSortableColumn="clientName">Cliente <p-sortIcon field="clientName"></p-sortIcon></th>
+        <th pSortableColumn="issueDate">Fecha Emisión <p-sortIcon field="issueDate"></p-sortIcon></th>
+        <th pSortableColumn="dueDate">Fecha Vencimiento <p-sortIcon field="dueDate"></p-sortIcon></th>
+        <th pSortableColumn="total">Total <p-sortIcon field="total"></p-sortIcon></th>
+        <th pSortableColumn="status">Estado <p-sortIcon field="status"></p-sortIcon></th>
+        <th style="width: 120px">Acciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-invoice>
+      <tr [class.row-expired]="isInvoiceOverdue(invoice)">
+        <td>
+          <span class="font-bold text-primary">{{ invoice.invoiceNumber }}</span>
+        </td>
+        <td>
+          <div>
+            <div class="font-medium">{{ invoice.clientName }}</div>
+            <small class="text-color-secondary">{{ invoice.clientEmail }}</small>
+          </div>
+        </td>
+        <td>{{ invoice.issueDatec | date:'dd/MM/yyyy' }}</td>
+        <td>
+          <span [class.text-red-500]="isInvoiceOverdue(invoice)">
+            {{ invoice.dueDate | date:'dd/MM/yyyy' }}
+          </span>
+          <div *ngIf="isInvoiceOverdue(invoice)" class="text-xs text-red-500 font-bold">
+            VENCIDA
+          </div>
+        </td>
+        <td>
+          <span class="font-bold">{{ invoice.total | currency:'USD':'symbol':'1.2-2' }}</span>
+        </td>
+        <td>
+          <p-tag
+            [value]="getStatusLabel(invoice.status)"
+            >
+          </p-tag>
+        </td>
+        <td>
+          <div class="flex gap-1">
+            <!-- Ver/Editar -->
+            <button
+              pButton
+              icon="pi pi-eye"
+              class="p-button-rounded p-button-info p-button-text"
+              pTooltip="Ver Factura"
+              tooltipPosition="top"
+              (click)="viewInvoice(invoice)">
+            </button>
+
+            <!-- Enviar por Email -->
+            <button
+              pButton
+              icon="pi pi-send"
+              class="p-button-rounded p-button-help p-button-text"
+              pTooltip="Enviar por Email"
+              tooltipPosition="top"
+              (click)="sendInvoice(invoice)"
+              [disabled]="invoice.status === 'sent' || invoice.status === 'paid'">
+            </button>
+
+            <!-- Descargar PDF -->
+            <button
+              pButton
+              icon="pi pi-download"
+              class="p-button-rounded p-button-secondary p-button-text"
+              pTooltip="Descargar PDF"
+              tooltipPosition="top"
+              (click)="downloadPdf(invoice)">
+            </button>
+
+            <!-- Eliminar -->
+            <button
+              pButton
+              icon="pi pi-trash"
+              class="p-button-rounded p-button-danger p-button-text"
+              pTooltip="Eliminar"
+              tooltipPosition="top"
+              (click)="deleteInvoice(invoice)"
+              [disabled]="invoice.status === 'paid'">
+            </button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7" class="text-center py-6">
+          <div class="flex flex-column align-items-center">
+            <i class="pi pi-file-pdf text-6xl text-color-secondary mb-3"></i>
+            <h3 class="text-900 font-bold mb-2">No hay facturas</h3>
+            <p class="text-color-secondary mb-4">No se encontraron facturas con los filtros aplicados</p>
+            <button
+              pButton
+              label="Crear Primera Factura"
+              icon="pi pi-plus"
+              class="p-button-outlined"
+              (click)="openNew()">
+            </button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="loadingbody">
+      <tr>
+        <td colspan="7" class="text-center py-4">
+          <div class="flex align-items-center justify-content-center gap-2">
+            <p-progressSpinner styleClass="w-1rem h-1rem"></p-progressSpinner>
+            <span>Cargando facturas...</span>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <!-- Diálogo de Confirmación -->
+  <p-confirmDialog
+    [style]="{width: '450px'}">
+  </p-confirmDialog>
+
+  <!-- Toast para Notificaciones -->
+  <p-toast></p-toast>
+</div>
+
+<!-- Diálogo para Ver/Editar Factura -->
+<p-dialog
+  [(visible)]="invoiceDialog"
+  [style]="{width: '90vw', maxWidth: '1200px'}"
+  [header]="selectedInvoice ? 'Factura #' + selectedInvoice.invoiceNumber : 'Nueva Factura'"
+  [modal]="true"
+  [closable]="!loading"
+  (onHide)="onDialogHide()">
+
+  <app-invoice-form
+    *ngIf="invoiceDialog"
+    [invoice]="selectedInvoice"
+    (save)="onInvoiceSaved($event)"
+    (cancel)="invoiceDialog = false">
+  </app-invoice-form>
+</p-dialog>
+
+<!-- Diálogo de Vista Previa -->
+<p-dialog
+  [(visible)]="previewDialog"
+  [style]="{width: '80vw', maxWidth: '1000px'}"
+  header="Vista Previa de Factura"
+  [modal]="true"
+  [maximizable]="true"
+  (onHide)="previewDialog = false">
+
+  <app-invoice-preview
+
+  >
+  </app-invoice-preview>
+</p-dialog>
+</body>
+</html>

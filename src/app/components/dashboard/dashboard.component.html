@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<div class="p-4">
+  <h1>Dashboard</h1>
+
+  <!-- Estadísticas -->
+  <div class="grid">
+    <div class="col-12 md:col-3">
+      <p-card header="Total Clientes" class="shadow-2">
+        <div class="flex align-items-center">
+          <i class="pi pi-users text-3xl text-blue-500 mr-3"></i>
+          <span class="text-2xl font-bold">{{ stats.totalCustomers }}</span>
+        </div>
+      </p-card>
+    </div>
+
+    <div class="col-12 md:col-3">
+      <p-card header="Total Productos" class="shadow-2">
+        <div class="flex align-items-center">
+          <i class="pi pi-shopping-bag text-3xl text-green-500 mr-3"></i>
+          <span class="text-2xl font-bold">{{ stats.totalProducts }}</span>
+        </div>
+      </p-card>
+    </div>
+
+    <div class="col-12 md:col-3">
+      <p-card header="Total Facturas" class="shadow-2">
+        <div class="flex align-items-center">
+          <i class="pi pi-file text-3xl text-purple-500 mr-3"></i>
+          <span class="text-2xl font-bold">{{ stats.totalInvoices }}</span>
+        </div>
+      </p-card>
+    </div>
+
+    <div class="col-12 md:col-3">
+      <p-card header="Ingresos Totales" class="shadow-2">
+        <div class="flex align-items-center">
+          <i class="pi pi-money-bill text-3xl text-orange-500 mr-3"></i>
+          <span class="text-2xl font-bold">{{ stats.totalRevenue | currency:'USD' }}</span>
+        </div>
+      </p-card>
+    </div>
+  </div>
+
+  <!-- Facturas Recientes -->
+  <div class="mt-4">
+    <p-card header="Facturas Recientes" class="shadow-2">
+      <p-table [value]="recentInvoices" [loading]="loading" [paginator]="true" [rows]="5">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Número</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Estado</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-invoice>
+          <tr>
+            <td>{{ invoice.invoiceNumber }}</td>
+            <td>{{ invoice.customerName }}</td>
+            <td>{{ invoice.issueDate | date }}</td>
+            <td>{{ invoice.total | currency:'USD' }}</td>
+            <td>
+              <p-tag [value]="invoice.status"
+                     [severity]="getStatusSeverity(invoice.status)"></p-tag>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5" class="text-center">No hay facturas recientes</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</div>
+</body>
+</html>

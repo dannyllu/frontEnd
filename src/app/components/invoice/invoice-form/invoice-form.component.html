@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<form [formGroup]="invoiceForm" class="p-fluid grid formgrid">
+  <!-- Información de la Factura -->
+  <div class="field col-12 md:col-4">
+    <label for="invoiceNumber">Número de Factura *</label>
+    <input
+      pInputText
+      id="invoiceNumber"
+      formControlName="invoiceNumber"
+      placeholder="Número de factura"
+      [class]="{'ng-invalid ng-dirty': invoiceNumber?.invalid && invoiceNumber?.dirty}" />
+    <small class="p-error" *ngIf="invoiceNumber?.invalid && invoiceNumber?.dirty">
+      Número de factura es requerido
+    </small>
+  </div>
+
+  <div class="field col-12 md:col-4">
+    <label for="issueDate">Fecha de Emisión *</label>
+    <p-calendar
+      id="issueDate"
+      formControlName="issueDate"
+      dateFormat="dd/mm/yy"
+      [class]="{'ng-invalid ng-dirty': issueDate?.invalid && issueDate?.dirty}">
+    </p-calendar>
+    <small class="p-error" *ngIf="issueDate?.invalid && issueDate?.dirty">
+      Fecha de emisión es requerida
+    </small>
+  </div>
+
+  <div class="field col-12 md:col-4">
+    <label for="dueDate">Fecha de Vencimiento *</label>
+    <p-calendar
+      id="dueDate"
+      formControlName="dueDate"
+      dateFormat="dd/mm/yy"
+      [class]="{'ng-invalid ng-dirty': dueDate?.invalid && dueDate?.dirty}">
+    </p-calendar>
+    <small class="p-error" *ngIf="dueDate?.invalid && dueDate?.dirty">
+      Fecha de vencimiento es requerida
+    </small>
+  </div>
+
+  <!-- Información del Cliente -->
+  <div class="field col-12 md:col-6">
+    <label for="clientName">Cliente *</label>
+    <input
+      pInputText
+      id="clientName"
+      formControlName="clientName"
+      placeholder="Nombre del cliente"
+      [class]="{'ng-invalid ng-dirty': clientName?.invalid && clientName?.dirty}" />
+    <small class="p-error" *ngIf="clientName?.invalid && clientName?.dirty">
+      Cliente es requerido
+    </small>
+  </div>
+
+  <div class="field col-12 md:col-6">
+    <label for="clientEmail">Email del Cliente</label>
+    <input
+      pInputText
+      id="clientEmail"
+      formControlName="clientEmail"
+      placeholder="email@cliente.com"
+      [class]="{'ng-invalid ng-dirty': clientEmail?.invalid && clientEmail?.dirty}" />
+    <small class="p-error" *ngIf="clientEmail?.invalid && clientEmail?.dirty">
+      Formato de email inválido
+    </small>
+  </div>
+
+  <div class="field col-12">
+    <label for="clientAddress">Dirección del Cliente</label>
+    <textarea
+      pInputTextarea
+      id="clientAddress"
+      formControlName="clientAddress"
+      placeholder="Dirección completa del cliente"
+      rows="2">
+    </textarea>
+  </div>
+
+  <!-- Items de la Factura -->
+  <div class="field col-12">
+    <div class="flex justify-content-between align-items-center mb-3">
+      <h4>Items de la Factura</h4>
+      <button
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        label="Agregar Item"
+        class="p-button-success p-button-sm"
+        (click)="addItem()">
+      </button>
+    </div>
+
+    <div class="card" *ngIf="items.length > 0">
+      <p-table [value]="items.controls" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 30%">Producto</th>
+            <th style="width: 20%">Descripción</th>
+            <th style="width: 10%">Cantidad</th>
+            <th style="width: 15%">Precio Unit.</th>
+            <th style="width: 10%">Impuesto %</th>
+            <th style="width: 10%">Total</th>
+            <th style="width: 5%"></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item let-i="index">
+          <tr [formGroup]="item">
+            <td>
+              <p-dropdown
+                formControlName="productId"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Seleccionar producto"
+                [class]="{'ng-invalid ng-dirty': item.get('productId')?.invalid && item.get('productId')?.dirty}">
+              </p-dropdown>
+            </td>
+            <td>
+              <input
+                pInputText
+                formControlName="description"
+                placeholder="Descripción"
+                style="width: 100%">
+            </td>
+            <td>
+              <p-inputNumber
+                formControlName="quantity"
+                [min]="1"
+                mode="decimal"
+                (onInput)="calculateItemTotal(i)"
+                styleClass="w-full">
+              </p-inputNumber>
+            </td>
+            <td>
+              <p-inputNumber
+                formControlName="unitPrice"
+                mode="currency"
+                currency="USD"
+                locale="en-US"
+                [min]="0.01"
+                (onInput)="calculateItemTotal(i)"
+                styleClass="w-full">
+              </p-inputNumber>
+            </td>
+            <td>
+              <p-inputNumber
+                formControlName="taxRate"
+                [min]="0"
+                [max]="1"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                (onInput)="calculateItemTotal(i)"
+                styleClass="w-full">
+              </p-inputNumber>
+            </td>
+            <td>
+              <span class="font-bold">
+                {{ item.get('total')?.value | currency:'USD':'symbol':'1.2-2' }}
+              </span>
+            </td>
+            <td>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                class="p-button-danger p-button-text p-button-sm"
+                (click)="removeItem(i)">
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div *ngIf="items.length === 0" class="text-center py-4 border-2 border-dashed border-300 border-round">
+      <i class="pi pi-shopping-cart text-4xl text-color-secondary mb-2"></i>
+      <p class="text-color-secondary">No hay items en la factura</p>
+    </div>
+  </div>
+
+  <!-- Totales -->
+  <div class="field col-12" *ngIf="items.length > 0">
+    <div class="flex justify-content-end">
+      <div class="text-right">
+        <div class="text-600 mb-2">Subtotal: {{ calculateSubtotal() | currency:'USD':'symbol':'1.2-2' }}</div>
+        <div class="text-600 mb-2">Impuestos: {{ calculateTaxAmount() | currency:'USD':'symbol':'1.2-2' }}</div>
+        <div class="text-900 font-bold text-xl">Total: {{ calculateTotal() | currency:'USD':'symbol':'1.2-2' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notas -->
+  <div class="field col-12">
+    <label for="notes">Notas</label>
+    <textarea
+      pInputTextarea
+      id="notes"
+      formControlName="notes"
+      placeholder="Notas adicionales..."
+      rows="3">
+    </textarea>
+  </div>
+</form>
+
+<!-- Botones de Acción -->
+<div class="flex justify-content-end gap-2 mt-4">
+  <button
+    pButton
+    type="button"
+    label="Cancelar"
+    icon="pi pi-times"
+    class="p-button-text"
+    (click)="onCancel()"
+    [disabled]="loading">
+  </button>
+  <button
+    pButton
+    type="button"
+    label="Guardar Factura"
+    icon="pi pi-check"
+    class="p-button-success"
+    (click)="onSubmit()"
+    >
+  </button>
+</div>
+</body>
+</html>

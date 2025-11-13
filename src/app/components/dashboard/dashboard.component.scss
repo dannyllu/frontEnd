@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+// Estilos para las tarjetas de estadísticas
+.stats-card {
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+// Estilos responsivos
+@media (max-width: 768px) {
+  .grid {
+    .col-12 {
+      margin-bottom: 1rem;
+    }
+  }
+}
+
+// Animaciones de carga
+.skeleton-container {
+  .p-skeleton {
+    border-radius: 6px;
+  }
+}

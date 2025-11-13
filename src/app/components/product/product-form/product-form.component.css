@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+.field {
+  margin-bottom: 1.5rem;
+}
+.field label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #495057;
+}
+.field .p-inputtext, .field .p-inputnumber {
+  width: 100%;
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.field-checkbox label {
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.field-card {
+  background: #f8f9fa;
+  border-left: 4px solid #007bff;
+}
+.field-card h4 {
+  margin: 0 0 1rem 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+.field-card .text-primary {
+  color: #007bff !important;
+}
+
+.p-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.ng-invalid.ng-dirty {
+  border-color: #e24c4c !important;
+}
+
+@media (max-width: 768px) {
+  .field-card .grid .col-12 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/*# sourceMappingURL=product-form.component.css.map */

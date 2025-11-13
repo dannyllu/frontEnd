@@ -1,0 +1,107 @@
+:host {
+  display: block;
+}
+
+.invoice-preview {
+  background: white;
+  max-width: 210mm; // Tamaño A4
+  margin: 0 auto;
+
+  .status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+
+    &.status-draft {
+      background: #e9ecef;
+      color: #495057;
+    }
+
+    &.status-sent {
+      background: #cff4fc;
+      color: #055160;
+    }
+
+    &.status-paid {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+
+    &.status-overdue {
+      background: #f8d7da;
+      color: #842029;
+    }
+
+    &.status-cancelled {
+      background: #fff3cd;
+      color: #664d03;
+    }
+  }
+
+  .company-info,
+  .client-info {
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 1rem;
+    background: #f8f9fa;
+  }
+
+  .totals-section {
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 1rem;
+    background: #f8f9fa;
+  }
+
+  // Estilos para impresión
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .invoice-preview {
+      box-shadow: none;
+      margin: 0;
+      padding: 0;
+
+      .card {
+        box-shadow: none;
+        border: none;
+      }
+    }
+
+    // Mejorar legibilidad en impresión
+    body {
+      background: white !important;
+    }
+
+    .text-900 {
+      color: #000 !important;
+    }
+
+    .text-600 {
+      color: #333 !important;
+    }
+  }
+}
+
+// Mejoras de diseño responsivo
+@media (max-width: 768px) {
+  .invoice-preview {
+    .grid {
+      flex-direction: column;
+
+      .col-6 {
+        width: 100%;
+        margin-bottom: 1rem;
+      }
+    }
+
+    .flex.justify-content-between {
+      flex-direction: column;
+      gap: 1rem;
+    }
+  }
+}

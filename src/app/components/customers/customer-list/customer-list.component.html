@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<div class="card">
+  <p-toolbar>
+    <div class="p-toolbar-group-start">
+      <h2>Gestión de Clientes</h2>
+    </div>
+    <div class="p-toolbar-group-end">
+      <button pButton icon="pi pi-plus" label="Nuevo Cliente"
+              class="p-button-success" (click)="openNew()"></button>
+    </div>
+  </p-toolbar>
+
+  <p-table
+    [value]="customers"
+    [loading]="loading"
+    [paginator]="true" [rows]="10">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nombre</th>
+        <th>Documento</th>
+        <th>Email</th>
+        <th>Teléfono</th>
+        <th>Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-customer>
+      <tr>
+        <td>{{ customer.name }}</td>
+        <td>{{ customer.docNumber }}</td>
+        <td>{{ customer.email }}</td>
+        <td>{{ customer.phone }}</td>
+        <td>
+          <button pButton icon="pi pi-pencil"
+                  class="p-button-rounded p-button-warning p-button-text mr-1"
+                  (click)="editCustomer(customer)"></button>
+          <button pButton icon="pi pi-trash"
+                  class="p-button-rounded p-button-danger p-button-text"
+                  (click)="deleteCustomer(customer)"></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-dialog [(visible)]="customerDialog" [style]="{width: '500px'}"
+            header="{{selectedCustomer ? 'Editar Cliente' : 'Nuevo Cliente'}}"
+            [modal]="true" (onHide)="customerDialog = false">
+    <app-customer-form
+      [customer]="selectedCustomer"
+      (save)="onCustomerSaved()"
+      (cancel)="customerDialog = false">
+    </app-customer-form>
+  </p-dialog>
+</div>
+</body>
+</html>

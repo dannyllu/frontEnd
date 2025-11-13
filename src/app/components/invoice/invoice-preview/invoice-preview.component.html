@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<div class="invoice-preview card p-4" *ngIf="invoice">
+  <!-- Header -->
+  <div class="flex justify-content-between align-items-start mb-5">
+    <div>
+      <h1 class="text-3xl font-bold text-900 mb-1">FACTURA</h1>
+      <div class="text-xl text-600">{{ invoice.invoiceNumber }}</div>
+    </div>
+    <div class="text-right">
+      <div class="text-2xl font-bold text-900">{{ invoice.total | currency:'USD':'symbol':'1.2-2' }}</div>
+      <div class="text-lg">
+        <span [class]="'status-badge ' + getStatusClass(invoice.status)">
+          {{ getStatusLabel(invoice.status) }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Company and Client Info -->
+  <div class="grid mb-5">
+    <div class="col-6">
+      <div class="company-info">
+        <h3 class="text-900 font-bold mb-2">EMISOR</h3>
+        <div class="text-900 font-bold">Tu Empresa S.A.</div>
+        <div>RUC: 123456789001</div>
+        <div>Av. Principal #123</div>
+        <div>Ciudad, País</div>
+        <div>Tel: +1 (555) 123-4567</div>
+        <div>Email: info.com</div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="client-info">
+        <h3 class="text-900 font-bold mb-2">CLIENTE</h3>
+        <div class="text-900 font-bold">{{ invoice.clientName }}</div>
+        <div *ngIf="invoice.clientEmail">{{ invoice.clientEmail }}</div>
+        <div *ngIf="invoice.clientAddress">{{ invoice.clientAddress }}</div>
+        <div>Fecha Emisión: {{ invoice.issueDate | date:'dd/MM/yyyy' }}</div>
+        <div>Fecha Vencimiento: {{ invoice.dueDate | date:'dd/MM/yyyy' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Items Table -->
+  <div class="mb-4">
+    <p-table [value]="invoice.items" responsiveLayout="scroll" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 5%">#</th>
+          <th style="width: 35%">Descripción</th>
+          <th style="width: 15%">Código</th>
+          <th style="width: 10%" class="text-right">Cantidad</th>
+          <th style="width: 15%" class="text-right">Precio Unit.</th>
+          <th style="width: 10%" class="text-right">Impuesto %</th>
+          <th style="width: 15%" class="text-right">Total</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex">
+        <tr>
+          <td>{{ i + 1 }}</td>
+          <td>
+            <div class="font-bold">{{ item.productName }}</div>
+            <div class="text-sm text-600" *ngIf="item.description">{{ item.description }}</div>
+          </td>
+          <td>{{ item.productCode }}</td>
+          <td class="text-right">{{ item.quantity }}</td>
+          <td class="text-right">{{ item.unitPrice | currency:'USD':'symbol':'1.2-2' }}</td>
+          <td class="text-right">{{ (item.taxRate * 100) | number:'1.2-2' }}%</td>
+          <td class="text-right font-bold">{{ item.total | currency:'USD':'symbol':'1.2-2' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Totals -->
+  <div class="flex justify-content-end mb-4">
+    <div class="totals-section" style="width: 300px;">
+      <div class="flex justify-content-between mb-2">
+        <span class="text-600">Subtotal:</span>
+        <span class="font-bold">{{ invoice.subtotal | currency:'USD':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-content-between mb-2">
+        <span class="text-600">Impuestos:</span>
+        <span class="font-bold">{{ invoice.taxAmount | currency:'USD':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="flex justify-content-between text-2xl font-bold border-top-1 pt-2">
+        <span>TOTAL:</span>
+        <span>{{ invoice.total | currency:'USD':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="mb-4" *ngIf="invoice.notes">
+    <h4 class="text-900 font-bold mb-2">Notas</h4>
+    <p class="text-600">{{ invoice.notes }}</p>
+  </div>
+
+  <!-- Footer -->
+  <div class="border-top-1 pt-4 text-center text-sm text-600">
+    <p>Gracias por su preferencia</p>
+    <p>Para cualquier consulta, contactar a: info.com | +1 (555) 123-4567</p>
+  </div>
+
+  <!-- Action Buttons (Non-printable) -->
+  <div class="flex justify-content-center gap-2 mt-4 no-print">
+    <button
+      pButton
+      icon="pi pi-print"
+      label="Imprimir"
+      class="p-button-primary"
+      (click)="printInvoice()">
+    </button>
+    <button
+      pButton
+      icon="pi pi-download"
+      label="Descargar PDF"
+      class="p-button-success"
+      (click)="downloadPdf()">
+    </button>
+  </div>
+</div>
+
+<div *ngIf="!invoice" class="text-center py-6">
+  <i class="pi pi-file-pdf text-6xl text-color-secondary mb-3"></i>
+  <h3 class="text-900 font-bold mb-2">No hay factura para mostrar</h3>
+  <p class="text-color-secondary">Seleccione una factura para ver la vista previa</p>
+</div>
+</body>
+</html>

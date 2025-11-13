@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
+  <div class="field">
+    <label for="name">Nombre *</label>
+    <input id="name" type="text" pInputText formControlName="name" class="w-full" />
+    <small class="p-error" *ngIf="customerForm.get('name')?.invalid && customerForm.get('name')?.touched">
+      Nombre requerido (mínimo 2 caracteres)
+    </small>
+  </div>
+
+  <div class="field">
+    <label for="docNumber">Número de Documento *</label>
+    <input id="docNumber" type="text" pInputText formControlName="docNumber" class="w-full" />
+    <small class="p-error" *ngIf="customerForm.get('docNumber')?.invalid && customerForm.get('docNumber')?.touched">
+      Número de documento requerido
+    </small>
+  </div>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" type="email" pInputText formControlName="email" class="w-full" />
+    <small class="p-error" *ngIf="customerForm.get('email')?.invalid && customerForm.get('email')?.touched">
+      Formato de email inválido
+    </small>
+  </div>
+
+  <div class="field">
+    <label for="phone">Teléfono</label>
+    <input id="phone" type="text" pInputText formControlName="phone" class="w-full" />
+  </div>
+
+  <div class="field">
+    <label for="address">Dirección</label>
+    <textarea id="address" pInputTextarea formControlName="address" [rows]="3" class="w-full"></textarea>
+  </div>
+
+  <div class="flex justify-content-end gap-2 mt-3">
+    <button pButton type="button" label="Cancelar"
+            class="p-button-secondary" (click)="onCancel()"></button>
+    <button pButton type="submit" label="Guardar" (click)="onSubmit()"
+            class="p-button-primary" [loading]="loading"
+            [disabled]="customerForm.invalid"></button>
+  </div>
+</form>
+</body>
+</html>

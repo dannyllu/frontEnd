@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="p-fluid">
+  <div class="field">
+    <label for="code">Código del Producto *</label>
+    <input
+      id="code"
+      type="text"
+      pInputText
+      formControlName="code"
+      placeholder="Ej: PROD-001"
+      class="w-full"
+      [class]="{'ng-invalid ng-dirty': getFieldError('code')}" />
+    <small class="p-error">{{ getFieldError('code') }}</small>
+  </div>
+
+  <div class="field">
+    <label for="name">Nombre del Producto *</label>
+    <input
+      id="name"
+      type="text"
+      pInputText
+      formControlName="name"
+      placeholder="Ej: Laptop Gaming"
+      class="w-full"
+      [class]="{'ng-invalid ng-dirty': getFieldError('name')}" />
+    <small class="p-error">{{ getFieldError('name') }}</small>
+  </div>
+
+  <div class="field">
+    <label for="description">Descripción</label>
+    <textarea
+      id="description"
+      pInputTextarea
+      formControlName="description"
+      [rows]="3"
+      placeholder="Descripción detallada del producto..."
+      class="w-full"></textarea>
+  </div>
+
+  <div class="grid">
+    <div class="col-12 md:col-6">
+      <div class="field">
+        <label for="price">Precio *</label>
+        <p-inputNumber
+          id="price"
+          formControlName="price"
+          mode="currency"
+          currency="USD"
+          locale="en-US"
+          [min]="0.01"
+          [minFractionDigits]="2"
+          class="w-full"
+          [class]="{'ng-invalid ng-dirty': getFieldError('price')}">
+        </p-inputNumber>
+        <small class="p-error">{{ getFieldError('price') }}</small>
+      </div>
+    </div>
+
+    <div class="col-12 md:col-6">
+      <div class="field">
+        <label for="taxRate">Tasa de Impuesto (%) *</label>
+        <p-inputNumber
+          id="taxRate"
+          formControlName="taxRate"
+          mode="decimal"
+          [min]="0"
+          [max]="1"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="4"
+          suffix=" %"
+          class="w-full"
+          [class]="{'ng-invalid ng-dirty': getFieldError('taxRate')}">
+        </p-inputNumber>
+        <small class="p-error">{{ getFieldError('taxRate') }}</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col-12 md:col-6">
+      <div class="field">
+        <label for="stock">Stock *</label>
+        <p-inputNumber
+          id="stock"
+          formControlName="stock"
+          mode="decimal"
+          [min]="0"
+          class="w-full"
+          [class]="{'ng-invalid ng-dirty': getFieldError('stock')}">
+        </p-inputNumber>
+        <small class="p-error">{{ getFieldError('stock') }}</small>
+      </div>
+    </div>
+
+    <div class="col-12 md:col-6">
+      <div class="field-checkbox mt-4">
+        <p-checkbox
+          id="active"
+          formControlName="active"
+          [binary]="true"
+          inputId="active"></p-checkbox>
+        <label for="active" class="ml-2">Producto Activo</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen del producto -->
+  <div class="field-card p-3 border-round border-1 surface-border mt-3" *ngIf="productForm.valid">
+    <h4>Resumen del Producto</h4>
+    <div class="grid">
+      <div class="col-12 md:col-6">
+        <strong>Precio Base:</strong> {{ productForm.get('price')?.value | currency:'USD' }}
+      </div>
+      <div class="col-12 md:col-6">
+        <strong>Impuesto:</strong> {{ (productForm.get('price')?.value * productForm.get('taxRate')?.value) | currency:'USD' }}
+      </div>
+      <div class="col-12">
+        <strong>Precio Total:</strong>
+        <span class="text-xl font-bold text-primary">
+          {{ (productForm.get('price')?.value * (1 + productForm.get('taxRate')?.value)) | currency:'USD' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-content-end gap-2 mt-4">
+    <button
+      pButton
+      type="button"
+      label="Cancelar"
+      class="p-button-secondary"
+      (click)="onCancel()"
+      [disabled]="loading"></button>
+    <button
+      pButton
+      type="submit"
+      label="{{ product?.id ? 'Actualizar' : 'Crear' }} Producto"
+      class="p-button-primary"
+      (click)="onSubmit()"
+      [loading]="loading"
+      [disabled]="productForm.invalid"></button>
+  </div>
+</form>
+</body>
+</html>

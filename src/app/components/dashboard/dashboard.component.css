@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.stats-card {
+  transition: transform 0.2s;
+}
+.stats-card:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .grid .col-12 {
+    margin-bottom: 1rem;
+  }
+}
+.skeleton-container .p-skeleton {
+  border-radius: 6px;
+}
+
+/*# sourceMappingURL=dashboard.component.css.map */

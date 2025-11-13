@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<div class="card">
+  <p-toolbar>
+    <div class="p-toolbar-group-start">
+      <h2>Gestión de Productos</h2>
+    </div>
+    <div class="p-toolbar-group-end">
+      <button
+        pButton
+        icon="pi pi-plus"
+        label="Nuevo Producto"
+        class="p-button-success"
+        (click)="openNew()"></button>
+    </div>
+  </p-toolbar>
+
+  <p-table
+    [value]="products"
+    [loading]="loading"
+    [paginator]="true"
+    [rows]="10"
+    responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Impuesto</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-product>
+      <tr>
+        <td>
+          <span class="font-bold">{{ product.code }}</span>
+        </td>
+        <td>
+          <div>
+            <div class="font-medium">{{ product.name }}</div>
+            <small class="text-color-secondary">{{ product.description }}</small>
+          </div>
+        </td>
+        <td>{{ product.price | currency:'USD' }}</td>
+        <td>
+          <div class="flex align-items-center gap-2">
+            <span [class]="product.stock === 0 ? 'text-red-500 font-bold' : 'text-green-500'">
+              {{ product.stock }}
+            </span>
+            <button
+              pButton
+              icon="pi pi-plus"
+              class="p-button-rounded p-button-text p-button-sm"
+              (click)="updateStock(product, 1)"
+              [disabled]="!product.active"></button>
+            <button
+              pButton
+              icon="pi pi-minus"
+              class="p-button-rounded p-button-text p-button-sm"
+              (click)="updateStock(product, -1)"
+              [disabled]="!product.active || product.stock <= 0"></button>
+          </div>
+        </td>
+        <td>{{ (product.taxRate * 100) | number:'1.2-2' }}%</td>
+        <td>
+          <p-tag
+            [value]="product.active ? 'Activo' : 'Inactivo'"
+            [severity]="product.active ? 'success' : 'danger'"></p-tag>
+        </td>
+        <td>
+          <div class="flex gap-1">
+            <button
+              pButton
+              icon="pi pi-pencil"
+              class="p-button-rounded p-button-warning p-button-text"
+              (click)="editProduct(product)"></button>
+            <button
+              pButton
+              icon="pi pi-trash"
+              class="p-button-rounded p-button-danger p-button-text"
+              (click)="deleteProduct(product)"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7" class="text-center py-4">
+          <i class="pi pi-inbox text-4xl text-color-secondary mb-2"></i>
+          <p>No hay productos registrados</p>
+          <button
+            pButton
+            label="Crear Primer Producto"
+            class="p-button-outlined"
+            (click)="openNew()"></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <!-- Dialog para crear/editar producto -->
+  <p-dialog
+    [(visible)]="productDialog"
+    [style]="{width: '600px'}"
+    header="{{selectedProduct ? 'Editar Producto' : 'Nuevo Producto'}}"
+    [modal]="true"
+    [closable]="!loading"
+    (onHide)="productDialog = false">
+
+    <app-product-form
+      [product]="selectedProduct"
+      (save)="onProductSaved()"
+      (cancel)="productDialog = false">
+    </app-product-form>
+  </p-dialog>
+</div>
+</body>
+</html>
